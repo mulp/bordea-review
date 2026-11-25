@@ -69,6 +69,7 @@ const TEXT = {
       "Part of the route cannot be sailed in this wind; it is motored there.": "Una parte della rotta non si può fare a vela con questo vento: lì si va a motore.",
       "The wind is over your limit whichever way you go: this is the plain route, with no detour that would not keep you out of it.": "Il vento è oltre il limite qualunque strada si prenda: è la rotta normale, senza deviazioni che non servirebbero a evitarlo.",
     },
+    narrow: (name, nm) => `Passaggio stretto: ${name}, a ${nm} NM dalla costa.`,
     syntheticBadge: "Scenario costruito",
     scenarioTitle: "Vento costruito da noi, non una previsione:",
     strait: "Passaggio stretto",
@@ -129,6 +130,7 @@ const TEXT = {
       "Part of the route is sailed below your minimum sail speed.": "Parte de la ruta va a vela por debajo de 4,5 nudos.",
       "Part of the route cannot be sailed in this wind; it is motored there.": "Parte de la ruta no se puede navegar a vela con este viento: ahí se va a motor.",
     },
+    narrow: (name, nm) => `Paso estrecho: ${name}, a ${nm} MN de la costa.`,
     footer: "Bordea · página privada de revisión, no indexada.",
   },
 };
@@ -371,6 +373,12 @@ function stat(label, now, was) {
     was == null ? null : el("div", { class: "was" }, `${T.inCall}: ${was}`));
 }
 
+function warningText(w) {
+  const narrow = /^Narrow passage: (.+), ([\d.]+) NM from the coast\.$/.exec(w);
+  if (narrow && T.narrow) return T.narrow(narrow[1], fmtNumber(Number(narrow[2]), 2));
+  return T.warnings[w] || w;
+}
+
 function routeCard(route) {
   const now = route.now;
   const call = route.call;
@@ -381,13 +389,14 @@ function routeCard(route) {
   const stats = el("div", { class: "stats" },
     stat(T.distance, `${fmtNumber(now.nm)} NM`, call && `${fmtNumber(call.nm)} NM`),
     stat(T.duration, fmtHours(now.h), call && fmtHours(call.h)),
-    stat(T.sailShare, `${Math.round(now.sail * 100)}%`, call && `${Math.round(call.sail * 100)}%`),
-    stat(T.manoeuvres, `${now.tacks} / ${now.gybes}`, call && `${call.tacks} / ${call.gybes}`));
+    // A PredictWind comparison line has no sail share or manoeuvre count.
+    stat(T.sailShare, `${Math.round(now.sail * 100)}%`, call && call.sail != null ? `${Math.round(call.sail * 100)}%` : null),
+    stat(T.manoeuvres, `${now.tacks} / ${now.gybes}`, call && call.tacks != null ? `${call.tacks} / ${call.gybes}` : null));
   const scenario = route.scenario
     ? el("div", { class: "scenario" }, icon("wind"), el("p", {}, el("b", {}, `${T.scenarioTitle} `), route.scenario))
     : null;
   const warnings = now.warnings.length
-    ? el("div", { class: "warn" }, now.warnings.map((w) => el("span", {}, icon("warning"), T.warnings[w] || w)))
+    ? el("div", { class: "warn" }, now.warnings.map((w) => el("span", {}, icon("warning"), warningText(w))))
     : null;
   const mapNode = el("div", { class: "map" });
   const legend = el("div", { class: "legend" },
