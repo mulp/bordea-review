@@ -70,6 +70,7 @@ const TEXT = {
       "The wind is over your limit whichever way you go: this is the plain route, with no detour that would not keep you out of it.": "Il vento è oltre il limite qualunque strada si prenda: è la rotta normale, senza deviazioni che non servirebbero a evitarlo.",
     },
     narrow: (name, nm) => `Passaggio stretto: ${name}, a ${nm} NM dalla costa.`,
+    detour: (from, to, more) => `Una deviazione ridurrebbe le ore con vento oltre il limite da ${from} a ${to} ore, ma costerebbe ${more} ore in più: è la rotta normale.`,
     syntheticBadge: "Scenario costruito",
     scenarioTitle: "Vento costruito da noi, non una previsione:",
     strait: "Passaggio stretto",
@@ -131,6 +132,7 @@ const TEXT = {
       "Part of the route cannot be sailed in this wind; it is motored there.": "Parte de la ruta no se puede navegar a vela con este viento: ahí se va a motor.",
     },
     narrow: (name, nm) => `Paso estrecho: ${name}, a ${nm} MN de la costa.`,
+    detour: (from, to, more) => `Un desvío reduciría las horas con viento por encima del límite de ${from} a ${to} horas, pero costaría ${more} horas más: es la ruta normal.`,
     footer: "Bordea · página privada de revisión, no indexada.",
   },
 };
@@ -376,6 +378,8 @@ function stat(label, now, was) {
 function warningText(w) {
   const narrow = /^Narrow passage: (.+), ([\d.]+) NM from the coast\.$/.exec(w);
   if (narrow && T.narrow) return T.narrow(narrow[1], fmtNumber(Number(narrow[2]), 2));
+  const detour = /^A detour would cut the time in wind over your limit from ([\d.]+) h to ([\d.]+) h but takes ([\d.]+) h longer: this is the plain route\.$/.exec(w);
+  if (detour && T.detour) return T.detour(...detour.slice(1).map((v) => fmtNumber(Number(v), 1)));
   return T.warnings[w] || w;
 }
 
