@@ -393,6 +393,21 @@ function pointOfSail(leg) {
   return T.pointsOfSail[POINT_OF_SAIL_MAX_TWA.findIndex((max) => Math.abs(leg.twa) < max)];
 }
 
+// Highlighted boat panel: the settings, then when the route switches between sail and motor.
+function boatBox(box) {
+  const rule = (key, title, items) => el("div", { class: `switch-rule ${key}` },
+    el("h4", {}, el("i", { class: `sw ${key}` }), title),
+    el("ul", {}, items.map((item) => el("li", {}, item))));
+  return el("section", { class: "boat-box" },
+    el("h3", {}, icon("sailboat"), box.title),
+    el("dl", { class: "boat-facts" }, box.facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])),
+    el("h4", { class: "switch-title" }, box.switchTitle),
+    el("div", { class: "switch" },
+      rule("sail", box.sailTitle, box.sail),
+      rule("motor", box.motorTitle, box.motor)),
+    el("p", { class: "switch-limit" }, el("i", { class: "sw limit" }), box.limit));
+}
+
 function routeCard(route) {
   const now = route.now;
   const call = route.call;
@@ -512,7 +527,7 @@ function render() {
   const intro = el("section", { class: "intro" },
     el("h1", {}, T.heading),
     el("p", {}, T.intro),
-    el("p", { class: "boat" }, T.boat),
+    T.boatBox ? boatBox(T.boatBox) : el("p", { class: "boat" }, T.boat),
     T.changes.length ? el("h3", {}, T.changesTitle) : null,
     T.changes.length ? el("ul", { class: "changes" }, T.changes.map((c) => el("li", {}, c))) : null,
     T.guide ? el("h3", {}, T.guideTitle) : null,

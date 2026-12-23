@@ -149,3 +149,25 @@ details.legs[open] .legs-btn i { transform: rotate(180deg); }
 details.legs summary.explicit:hover .legs-btn { background: #eef5fb; }
 .legs-hint { font-size: 14px; color: var(--muted); }
 @media (max-width: 640px) { details.legs summary { padding-left: 14px; padding-right: 14px; } }
+
+.boat-box { background: #fff8ec; border: 1px solid #efd3a6; border-left: 5px solid var(--motor); border-radius: var(--radius); padding: 16px 20px; margin: 18px 0; }
+.boat-box h3 { margin: 0 0 10px; display: flex; gap: 8px; align-items: center; font-size: 18px; }
+.boat-box h3 i { font-size: 24px; color: var(--sea); }
+.boat-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 14px; font-size: 15px; }
+.boat-facts dt { color: var(--muted); }
+.boat-facts dd { margin: 0; font-weight: 500; }
+.boat-box .switch-title { margin: 14px 0 8px; font-size: 16px; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.switch-rule { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.switch-rule h4 { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.switch-rule.sail h4 { color: var(--sail); }
+.switch-rule.motor h4 { color: #b0621a; }
+.switch-rule ul { margin: 0; padding-left: 18px; font-size: 15px; }
+.switch-rule li + li { margin-top: 4px; }
+.switch-limit { display: flex; gap: 8px; align-items: baseline; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+@media (max-width: 640px) {
+  .switch { grid-template-columns: 1fr; }
+  .boat-facts { grid-template-columns: 1fr; gap: 0; }
+  .boat-facts dd { margin-bottom: 6px; }
+}
+.switch-limit .sw, .switch-rule h4 .sw { flex-shrink: 0; position: relative; top: -3px; }
