@@ -40,7 +40,8 @@ const TEXT = {
     inCall: "in call",
     legend: { sail: "Vela", slow: "Vela sotto 4,5 kn", motor: "Motore", limit: "Oltre il limite di vento", call: "Rotta vista in call", arrow: "Freccia: dove soffia il vento" },
     legsTitle: (n) => `Tratti (${n})`,
-    cols: ["#", "Ora", "Rotta", "NM", "Propulsione", "Vento da", "Vento kn", "Angolo vento", "Velocità", "Manovra"],
+    cols: ["#", "Ora", "Rotta", "NM", "Propulsione", "Vento da", "Vento kn", "Angolo vento", "Andatura", "Velocità", "Manovra"],
+    pointsOfSail: ["Bolina stretta", "Bolina larga", "Traverso", "Lasco", "Gran lasco", "Poppa"],
     sail: "Vela",
     motor: "Motore",
     tack: "Virata",
@@ -103,7 +104,8 @@ const TEXT = {
     inCall: "en la llamada",
     legend: { sail: "Vela", slow: "Vela por debajo de 4,5 nudos", motor: "Motor", limit: "Por encima del límite de viento", call: "Ruta de la llamada", arrow: "Flecha: hacia dónde sopla el viento" },
     legsTitle: (n) => `Tramos (${n})`,
-    cols: ["#", "Hora", "Rumbo", "MN", "Propulsión", "Viento de", "Viento kn", "Ángulo viento", "Velocidad", "Maniobra"],
+    cols: ["#", "Hora", "Rumbo", "MN", "Propulsión", "Viento de", "Viento kn", "Ángulo viento", "Rumbo de vela", "Velocidad", "Maniobra"],
+    pointsOfSail: ["Ceñida", "Descuartelar", "Través", "Largo", "Aleta", "Popa"],
     sail: "Vela",
     motor: "Motor",
     tack: "Virada",
@@ -383,6 +385,14 @@ function warningText(w) {
   return T.warnings[w] || w;
 }
 
+// Upper bounds of true wind angle for each point of sail, in the order of T.pointsOfSail.
+const POINT_OF_SAIL_MAX_TWA = [50, 75, 105, 135, 160, 181];
+
+function pointOfSail(leg) {
+  if (leg.p !== "sail" || leg.twa == null) return "–";
+  return T.pointsOfSail[POINT_OF_SAIL_MAX_TWA.findIndex((max) => Math.abs(leg.twa) < max)];
+}
+
 function routeCard(route) {
   const now = route.now;
   const call = route.call;
@@ -421,13 +431,14 @@ function routeCard(route) {
       el("td", {}, leg.wd == null ? "–" : `${cardinal(leg.wd)} ${leg.wd}°`),
       el("td", { class: overLimit(leg) ? "bad" : "" }, leg.ws == null ? "–" : fmtNumber(leg.ws, 1)),
       el("td", {}, leg.twa == null || leg.p !== "sail" ? "–" : `${leg.twa}°`),
+      el("td", { class: "l" }, pointOfSail(leg)),
       el("td", { class: leg.p === "sail" && leg.v < MIN_SAIL_KN ? "bad" : "" }, `${fmtNumber(leg.v, 1)} kn`),
       el("td", { class: "l" }, [leg.m ? T[leg.m] : null, leg.p === "sail" && leg.twa != null && leg.twa < BEAT_TWA ? T.boards : null,
         leg.p !== "sail" && leg.r && leg.r.includes("strait") ? T.strait : null].filter(Boolean).join(" · ")));
     rows.push(row);
     tbody.append(row);
   });
-  const table = el("table", {}, el("thead", {}, el("tr", {}, T.cols.map((c, i) => el("th", { class: i === 4 || i === 9 ? "l" : "" }, c)))), tbody);
+  const table = el("table", {}, el("thead", {}, el("tr", {}, T.cols.map((c, i) => el("th", { class: i === 4 || i === 8 || i === 10 ? "l" : "" }, c)))), tbody);
   const summary = T.legsOpen
     ? el("summary", { class: "explicit" }, el("span", { class: "legs-btn" }, icon("caret-down"), T.legsOpen.replace("{n}", now.legs.length)),
       T.legsHint ? el("span", { class: "legs-hint" }, T.legsHint) : null)
